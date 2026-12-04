@@ -71,6 +71,9 @@ o.bind("SUPER + SHIFT + I", "Keybindings", "omarchy-menu-keybindings")
 -- Teams on SUPER+SHIFT+U; SUPER+SHIFT+T stays on Omarchy's Activity (btop).
 o.bind("SUPER + SHIFT + U", "Teams", { launch = "teams", focus = "Teams" })
 
+-- Zotero reference manager.
+o.bind("SUPER + SHIFT + Z", "Zotero", { launch = "zotero" })
+
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.
 if o.dictation_installed and o.dictation_installed() then
