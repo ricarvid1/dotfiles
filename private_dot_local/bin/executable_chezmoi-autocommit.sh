@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-OPENCODE_MODEL="${OPENCODE_MODEL:-google/gemini-3.8-flash}"
+OPENCODE_MODEL="${OPENCODE_MODEL:-opencode/deepseek-v4.1-flash-free}"
 
 # opencode is installed through mise, so resolve it from PATH or the mise shim
 # instead of assuming a fixed location. Keeps working if it moves again.
@@ -136,24 +136,23 @@ if [ -n "$(git -C "$SOURCE_DIR" status --porcelain)" ]; then
     log "Uncommitted dotfile changes detected. Running opencode auto-commit..."
 
     PROMPT="$(cat <<'EOF'
-You are an automated git commit assistant for a chezmoi dotfiles repository. Commit the uncommitted changes into clean, logical chunks using Conventional Commits.
+You are an automated git commit assistant for a chezmoi dotfiles repository. Commit every uncommitted change using the fewest possible tool calls. Do exactly this, in order, and nothing else:
 
-Follow these rules strictly:
-1. Inspect the repository state with `git status` and `git diff` (including untracked files).
-2. If there are no uncommitted changes (working tree clean), stop immediately without making any commits.
-3. Group all modified and untracked changes into cohesive, logical chunks by configuration area/scope. Keep files that belong to the same configuration together, and never mix unrelated areas in one commit (for example: nvim, herdr, hypr, zsh, tmux, terminal emulators, systemd units, git/chezmoi, opencode).
-4. For each chunk:
-   - Stage only the relevant files using `git add <file1> <file2> ...`. Do NOT use `git add .` or `git add -A`.
-   - Commit using Conventional Commits format: `<type>(<scope>): <concise description in imperative mood>`
-     - Types: feat, fix, chore, refactor, docs, style, perf.
-     - Scopes used in this repository: nvim, herdr, hypr, zsh, tmux, terminals, systemd, git, chezmoi, opencode.
-     - The description must be lowercase, imperative, and without a trailing period.
-     - Examples from this repository's history: `fix(hypr): remap workspace-to-monitor bindings`, `feat(nvim): track rust plugin overrides`, `chore(terminals): sync font sizes`.
-5. Repeat until all changes are committed.
-6. Verify with `git status` that the working tree is clean.
-7. Do NOT run git push. Pushing to origin is handled automatically by the runner script.
-8. Do NOT amend, squash, rebase, or reset any existing commit.
-9. Do NOT commit anything that looks like a secret or credential (tokens, passwords, private keys, API keys). If such content appears in the diff, leave those files uncommitted and report them.
+1. Run `git status --porcelain=v1 -uall` once to list changed paths.
+2. Run `git diff` once to see the unstaged changes (use `git diff --cached` only if something is already staged).
+3. Pick the scope from the changed paths. Make one commit when all changes fit one area; use one commit per configuration area only when changes clearly span unrelated areas, and never make more than 3 commits.
+4. For each commit, stage with `git add -- <explicit paths>` (never `git add .` or `git add -A`) and commit immediately using:
+   `<type>(<scope>): <lowercase imperative description without trailing period>`
+   - Types: feat, fix, chore, refactor, docs, style, perf.
+   - Scopes: nvim, herdr, hypr, zsh, tmux, terminals, systemd, git, chezmoi, opencode.
+5. After the last commit, stop.
+
+Rules:
+- Do NOT run `git status` again after committing, and never run `git log`, `git show`, `git blame`, or read file contents.
+- Do NOT run `git push`; the runner script pushes automatically.
+- Do NOT amend, squash, rebase, or reset any existing commit.
+- If the working tree is already clean, stop without committing.
+- Never commit anything that looks like a secret or credential (tokens, passwords, private keys, API keys); leave such files uncommitted and report them.
 EOF
 )"
 

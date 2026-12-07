@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_DIR="${VAULT_DIR:-$HOME/vaults/luceda}"
-OPENCODE_MODEL="${OPENCODE_MODEL:-google/gemini-3.8-flash}"
+OPENCODE_MODEL="${OPENCODE_MODEL:-opencode/deepseek-v4.1-flash-free}"
 
 # opencode is installed through mise, so resolve it from PATH or the mise shim
 # instead of assuming a fixed location. Keeps working if it moves again.
@@ -78,29 +78,21 @@ fi
 if [ -n "$HAS_UNCOMMITTED" ]; then
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Uncommitted changes detected in $REPO_DIR. Running opencode auto-commit..."
 
-    PROMPT='You are an automated git commit assistant. Your job is to inspect the current repository and commit uncommitted changes into clean, logical chunks using Conventional Commits.
+    PROMPT='You are an automated git commit assistant. Commit every uncommitted change in the current repository using the fewest possible tool calls.
 
 Follow these rules strictly:
-1. Check the repository state using `git status` and `git diff` (including untracked files).
-2. If there are no uncommitted changes (working tree clean), stop immediately without making any commits.
-3. Group all modified and untracked changes into cohesive, logical chunks:
+1. Run `git status --porcelain=v1 -uall` once, then `git diff` once (use `git diff --cached` only if something is already staged).
+2. If there are no uncommitted changes, stop immediately without making any commits.
+3. Group changes into cohesive commits without exploring history or reading file contents:
    - Associate attachment files (e.g., images in attachments/) with the notes that reference them.
    - Separate unrelated notes and topics into distinct commits (e.g., monthly notes, todo lists, project-specific notes).
-   - Do NOT commit everything in a single batch unless all changes genuinely belong to the same topic.
-4. For each chunk:
-   - Stage only the relevant files using `git add <file1> <file2> ...`. Do NOT use `git add .` or `git add -A`.
-   - Commit using Conventional Commits format matching this repository'\''s established style:
-     `<type>(<scope>): <concise description in imperative mood>`
-     - Examples based on repo history:
-       - docs(banda): add CLI design specification note
-       - docs(monthly): update October 2026 log
-       - docs(todo): update task list
-     - Use `docs` as the primary type for vault notes. Use scopes reflecting the topic/feature (e.g., `banda`, `monthly`, `smatrix`, `todo`).
-     - Message should be lowercase, imperative, and without a trailing period.
-5. Repeat until all changes are committed.
-6. Verify with `git status` that the working tree is clean.
-7. Do NOT run git push (pushing to origin will be handled automatically by the runner script).
-8. Do NOT amend, squash, or rebase any existing commits.'
+   - Do NOT commit everything in a single batch unless all changes genuinely belong to the same topic, and never make more than 5 commits.
+4. Stage with `git add -- <explicit paths>` (never `git add .` or `git add -A`) and commit immediately using Conventional Commits:
+   `<type>(<scope>): <lowercase imperative description without trailing period>`
+   - Use `docs` as the primary type for vault notes; scopes reflect the topic (e.g., `banda`, `monthly`, `smatrix`, `todo`).
+5. After the last commit, stop. Do not run `git status` again, do not run `git log`, `git show`, `git blame`, or read file contents, and do not run `git push` (the runner pushes automatically).
+6. Do NOT amend, squash, rebase, or reset any existing commits.
+7. Never commit anything that looks like a secret or credential; leave such files uncommitted.'
 
     if ! (
         cd "$REPO_DIR"
