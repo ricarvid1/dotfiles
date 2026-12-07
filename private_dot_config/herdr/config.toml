@@ -93,3 +93,6 @@ type = "shell"
 command = "herdr-luceda"
 description = "Launch or focus luceda-dev workspace"
 
+
+[update]
+version_check = false
