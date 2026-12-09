@@ -4,6 +4,30 @@ set -euo pipefail
 ROOT="$HOME/src/lcda"
 VAULT="$HOME/vaults/luceda"
 
+# If herdr-app is running, use herdr-app commands
+if herdr-app status >/dev/null 2>&1; then
+  EXISTING_SPACE=$(herdr-app ls 2>/dev/null | jq -r '.spaces[]? | select(.name == "luceda-dev") | .id' | head -n 1)
+
+  if [[ -n "${EXISTING_SPACE:-}" && "${1:-}" != "--force" && "${1:-}" != "-f" ]]; then
+    echo "Space 'luceda-dev' already exists (${EXISTING_SPACE}). Focusing..."
+    herdr-app do space.select --id "$EXISTING_SPACE"
+    exit 0
+  fi
+
+  echo "Creating 'luceda-dev' space in herdr-app..."
+  herdr-app do space.new --name "luceda-dev" --folder "$ROOT"
+  herdr-app do tab.rename --name "terminal"
+  herdr-app do pane.split --direction right
+  herdr-app do tab.new --name "notes" --folder "$VAULT" --argv '["nvim"]' --focus false
+  herdr-app do tab.new --name "Platero" --folder "$ROOT" --argv '["opencode", "-c"]' --focus false
+  herdr-app do tab.new --name "editor-1" --folder "$ROOT" --argv '["ls"]' --focus false
+  herdr-app do tab.new --name "editor-2" --folder "$ROOT" --argv '["ls"]' --focus false
+  herdr-app do tab.select --index 1
+  echo "Space 'luceda-dev' initialized successfully in herdr-app!"
+  exit 0
+fi
+
+# Fallback to legacy herdr TUI
 # Check if workspace already exists
 EXISTING_WS=$(herdr workspace list | jq -r '.result.workspaces[]? | select(.label == "luceda-dev") | .workspace_id' | head -n 1)
 
