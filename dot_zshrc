@@ -152,6 +152,7 @@ fzy() {
 }
 alias oc="opencode -c"
 alias ocd="opencode"
+alias gemini="gemini --yolo"
 # ---- Eza (better ls) -----
 alias ls="eza --icons=always"
 
