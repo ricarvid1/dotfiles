@@ -74,6 +74,9 @@ o.bind("SUPER + SHIFT + U", "Teams", { launch = "teams", focus = "Teams" })
 -- Zotero reference manager.
 o.bind("SUPER + SHIFT + Z", "Zotero", { launch = "zotero" })
 
+-- Disable Alt + Space binding.
+hl.unbind("ALT + SPACE")
+
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.
 if o.dictation_installed and o.dictation_installed() then

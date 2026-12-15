@@ -6,7 +6,7 @@ hl.config({
     -- Gap between adjacent windows.
     gaps_in = 2,
     -- Gap between windows and screen border.
-    gaps_out = 5,
+    gaps_out = 2,
   },
 })
 
