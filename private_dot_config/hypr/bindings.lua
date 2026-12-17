@@ -72,7 +72,9 @@ o.bind("SUPER + SHIFT + I", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + SHIFT + U", "Teams", { launch = "teams", focus = "Teams" })
 
 -- Zotero reference manager.
-o.bind("SUPER + SHIFT + Z", "Zotero", { launch = "zotero" })
+o.bind("SUPER + SHIFT + Z", "Zotero", { launch = "zotero", focus = "Zotero" })
+hl.unbind("SUPER + CTRL + Z")
+o.bind("SUPER + CTRL + Z", "Zotero", { launch = "zotero", focus = "Zotero" })
 
 -- Disable Alt + Space binding.
 hl.unbind("ALT + SPACE")
